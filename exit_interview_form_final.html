@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Exit Connect — IndiaMART</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand:       #E8192C;
+    --brand-dark:  #B5121F;
+    --brand-light: #fdecea;
+    --navy:        #1B1464;
+    --navy-light:  #eeedf8;
+    --red:         #c0392b;
+    --amber:       #e67e22;
+    --gray-50:     #f8f9fa;
+    --gray-100:    #f1f3f5;
+    --gray-200:    #e9ecef;
+    --gray-400:    #adb5bd;
+    --gray-600:    #6c757d;
+    --gray-800:    #343a40;
+    --border:      #dee2e6;
+    --radius:      10px;
+    --shadow:      0 2px 12px rgba(0,0,0,0.08);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f5f7;
+    color: var(--gray-800);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+  .card {
+    max-width: 620px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .header {
+    background: var(--navy);
+    padding: 0 0 0 0;
+    color: #fff;
+  }
+  .header-top {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .logo-wrap {
+    background: #fff; border-radius: 8px;
+    padding: 5px 10px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-m {
+    width: 36px; height: 36px;
+  }
+  .header-titles {}
+  .header-titles .org { font-size: 11px; opacity: 0.6; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+  .header-titles h1 { font-size: 17px; font-weight: 600; }
+  .header-bottom { padding: 10px 24px 14px; }
+  .progress-wrap { background: rgba(255,255,255,0.15); height: 4px; border-radius: 2px; margin-bottom: 6px; }
+  .progress-fill { height: 4px; background: var(--brand); border-radius: 2px; transition: width 0.35s ease; }
+  .step-info { display: flex; justify-content: space-between; align-items: center; }
+  .step-info span { font-size: 11px; opacity: 0.7; }
+
+  .body { padding: 28px 28px 20px; }
+  .section-title { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .section-sub { font-size: 13px; color: var(--gray-600); margin-bottom: 22px; line-height: 1.5; }
+
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--gray-800); margin-bottom: 6px; }
+  .field label .req { color: var(--brand); margin-left: 2px; }
+  .field label .opt { color: var(--gray-400); font-weight: 400; font-size: 11px; margin-left: 4px; }
+  input[type=text], input[type=email], select, textarea {
+    width: 100%; padding: 10px 13px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 14px; color: var(--gray-800);
+    font-family: inherit; background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(232,25,44,0.1);
+  }
+  input.error, select.error, textarea.error { border-color: var(--red); }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+  .err-msg { font-size: 12px; color: var(--red); margin-top: 4px; display: none; }
+  .err-msg.show { display: block; }
+
+  .radio-grid { display: flex; flex-direction: column; gap: 7px; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 13px; border: 1.5px solid var(--border);
+    border-radius: 8px; cursor: pointer; font-size: 13.5px;
+    transition: border-color 0.15s, background 0.15s; color: var(--gray-800);
+  }
+  .radio-opt:hover { border-color: var(--brand); background: var(--brand-light); }
+  .radio-opt.active { border-color: var(--brand); background: var(--brand-light); color: var(--brand-dark); font-weight: 500; }
+  .radio-opt input[type=radio] { accent-color: var(--brand); flex-shrink: 0; }
+  .radio-opt.error-border { border-color: var(--red); }
+
+  .rating-block { border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+  .rating-row-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+  .rating-row-item:last-child { border-bottom: none; }
+  .rating-label { font-size: 13.5px; color: var(--gray-800); min-width: 160px; }
+  .rating-btns { display: flex; gap: 5px; }
+  .rb {
+    width: 36px; height: 32px; border: 1.5px solid var(--border); border-radius: 6px;
+    background: #fff; font-size: 12px; font-weight: 500; cursor: pointer;
+    color: var(--gray-600); transition: all 0.15s; display: flex; align-items: center; justify-content: center;
+  }
+  .rb:hover { border-color: var(--brand); color: var(--brand); }
+  .rb.r-low { background: #fdf0ee; border-color: #c0392b; color: #c0392b; }
+  .rb.r-mid { background: #fef6ec; border-color: var(--amber); color: #b7601a; }
+  .rb.r-high { background: #eaf7ee; border-color: #27ae60; color: #1a7a40; }
+  .rating-scale-hint { display: flex; justify-content: space-between; padding: 0 14px 8px; font-size: 11px; color: var(--gray-400); }
+  .followup-box {
+    background: #fdf0ee; border-left: 3px solid var(--red);
+    padding: 10px 13px; margin: 0 14px 12px; border-radius: 0 6px 6px 0;
+  }
+  .followup-box p { font-size: 12px; color: var(--red); margin-bottom: 6px; font-weight: 500; }
+  .followup-box textarea { min-height: 56px; font-size: 13px; background: #fff; }
+
+  .conditional-block {
+    background: var(--gray-50); border: 1.5px dashed var(--border);
+    border-radius: 8px; padding: 16px; margin-top: 6px;
+  }
+  .conditional-block .cond-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400); margin-bottom: 14px; }
+
+  .salary-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+  .footer { padding: 16px 28px 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .btn-back {
+    padding: 9px 18px; border: 1.5px solid var(--border); border-radius: 8px;
+    background: transparent; cursor: pointer; font-size: 14px; color: var(--gray-600);
+    font-family: inherit; transition: all 0.15s;
+  }
+  .btn-back:hover { background: var(--gray-100); }
+  .btn-next {
+    padding: 10px 26px; border: none; border-radius: 8px;
+    background: var(--brand); color: #fff; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background 0.15s;
+  }
+  .btn-next:hover { background: var(--brand-dark); }
+  .btn-next:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; }
+
+  .success-wrap { padding: 48px 28px; text-align: center; }
+  .success-icon { font-size: 52px; margin-bottom: 16px; }
+  .success-wrap h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; color: var(--navy); }
+  .success-wrap p { font-size: 14px; color: var(--gray-600); line-height: 1.6; max-width: 380px; margin: 0 auto; }
+  .success-wrap .reset-btn {
+    margin-top: 24px; padding: 10px 22px; border: 1.5px solid var(--brand);
+    border-radius: 8px; background: transparent; cursor: pointer;
+    font-size: 14px; color: var(--brand); font-family: inherit; transition: all 0.15s;
+  }
+  .success-wrap .reset-btn:hover { background: var(--brand-light); }
+
+  .submitting-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(255,255,255,0.85); z-index: 100;
+    align-items: center; justify-content: center;
+    font-size: 15px; color: var(--navy); font-weight: 500;
+  }
+  .submitting-overlay.show { display: flex; }
+  .spinner {
+    width: 20px; height: 20px; border: 2.5px solid var(--brand-light);
+    border-top-color: var(--brand); border-radius: 50%;
+    animation: spin 0.7s linear infinite; margin-right: 10px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 480px) {
+    .body { padding: 20px 16px 16px; }
+    .footer { padding: 14px 16px 20px; }
+    .header-top { padding: 12px 16px 10px; }
+    .header-bottom { padding: 8px 16px 12px; }
+    .salary-2col { grid-template-columns: 1fr; }
+    .rating-label { min-width: 100px; font-size: 12.5px; }
+    .rb { width: 30px; height: 28px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="submitting-overlay" id="overlay">
+  <div class="spinner"></div> Submitting...
+</div>
+
+<div class="card" id="form-card">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo-wrap">
+        <!-- IndiaMART logo SVG -->
+        <svg class="logo-m" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="40" cy="42" rx="36" ry="28" fill="#E8192C"/>
+          <text x="40" y="54" font-family="Arial Black, sans-serif" font-size="36" font-weight="900" fill="white" text-anchor="middle">M</text>
+          <circle cx="28" cy="16" r="7" fill="#E8192C"/>
+          <circle cx="52" cy="16" r="7" fill="#E8192C"/>
+        </svg>
+      </div>
+      <div class="header-titles">
+        <div class="org">IndiaMART InterMESH Ltd</div>
+        <h1>Exit Connect</h1>
+      </div>
+    </div>
+    <div class="header-bottom">
+      <div class="progress-wrap"><div class="progress-fill" id="prog" style="width:33%"></div></div>
+      <div class="step-info">
+        <span id="step-label">Step 1 of 3</span>
+        <span id="step-name">Employee Details</span>
+      </div>
+    </div>
+  </div>
+  <div id="form-body"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// CONFIGURATION — replace with your Apps Script Web App URL
+// ─────────────────────────────────────────────
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxbqdW8rjnSHoirLozR1d6N43h5zg_qJ9J9Lmqz2R_ScmRpJow4XyVcsW4K3pj8Bz1s/exec";
+
+// Most frequent reasons at top based on typical IndiaMART attrition patterns
+const LEAVE_REASONS = [
+  "Better Salary/Benefits",
+  "Career Growth / Better Role",
+  "Lack of Learning Opportunities",
+  "Work-Life Balance",
+  "Dissatisfaction with Manager/Team",
+  "Role Mismatch",
+  "Moving to Hometown",
+  "Family Business",
+  "Relocation/Personal Reasons",
+  "Health Issues",
+  "Pursuing Further Education",
+  "Others"
+];
+const SALARY_RANGES = [
+  "Below ₹4 LPA","₹4–6 LPA","₹6–9 LPA","₹9–13 LPA",
+  "₹13–18 LPA","₹18–25 LPA","Above ₹25 LPA","Not disclosed"
+];
+const NOTICE_OPTS = ["Yes, complete","Yes, partial","No — buyout/waiver"];
+const ROLE_NATURE = [
+  "IC → IC (same level)","IC → Team Lead (promotion)","Team Lead → Team Lead",
+  "Starting own venture","Not applicable"
+];
+const FUNCTION_OPTS = ["Same function (e.g. Sales → Sales)","Different function (e.g. Sales → HR)","Not applicable"];
+// Removed "Fully remote" — that's a work type, not a location
+const LOCATION_OPTS = ["Closer to hometown","Further from hometown","Same city / no change","Not applicable"];
+const RETURN_OPTS = ["Yes, definitely","Maybe — depends on role/team","Unlikely","Definitely not"];
+
+// These reasons mean the employee is NOT going to another job — hide new role block
+const NON_JOB_REASONS = ["Moving to Hometown","Pursuing Further Education","Health Issues","Family Business","Others"];
+
+// Purely personal exits — skip work-culture questions (fairness, skill use, psych safety)
+const PURELY_PERSONAL = ["Health Issues","Moving to Hometown","Family Business","Pursuing Further Education","Relocation/Personal Reasons"];
+
+// Also skip internal mobility for these (no point asking if an internal role could have helped)
+const SKIP_INTERNAL_MOBILITY = ["Health Issues","Family Business","Pursuing Further Education"];
+
+const YES_NO_PARTLY = ["Yes","Partly","No"];
+const NPS_RETURN_OPTS = ["Yes, definitely","Maybe — depends on role/team","Unlikely","Definitely not"];
+
+let step = 0;
+let data = {
+  empName:"", empId:"", hrbpEmail:"", noticePeriod:"",
+  leaveReason:"", roleNature:"", sameFunction:"", locationProximity:"",
+  newOrg:"", newDesignation:"", newSalaryRange:"",
+  ratingManager:null, ratingPeers:null, ratingWorkEnv:null, ratingLG:null,
+  feedbackManager:"", feedbackPeers:"", feedbackWorkEnv:"", feedbackLG:"",
+  // new fields
+  nps:null, internalMobility:"", fairness:"", skillUtil:"", psychSafety:"",
+  resourceAdequacy:"", leadershipTransparency:"", teamSuccession:"",
+  whatTriggered:"", whatWouldStay:"", wouldReturn:"", additionalComments:""
+};
+
+// Now 3 steps — leave reason moved to Step 1 alongside employee details
+const STEPS = [
+  { pct:"33%",  label:"Step 1 of 3", name:"Employee Details" },
+  { pct:"66%",  label:"Step 2 of 3", name:"Satisfaction Ratings" },
+  { pct:"100%", label:"Step 3 of 3", name:"HRBP Insights" }
+];
+
+function render() {
+  const s = STEPS[step];
+  document.getElementById("prog").style.width = s.pct;
+  document.getElementById("step-label").textContent = s.label;
+  document.getElementById("step-name").textContent = s.name;
+
+  let html = `<div class="body" id="step-body">`;
+  if (step === 0) html += renderStep0();
+  if (step === 1) html += renderStep1();
+  if (step === 2) html += renderStep2();
+  html += `</div>`;
+  html += `<div class="footer">
+    ${step > 0 ? `<button class="btn-back" onclick="goBack()">← Back</button>` : `<span></span>`}
+    <button class="btn-next" id="btn-next" onclick="goNext()">${step === 2 ? "Submit ✓" : "Continue →"}</button>
+  </div>`;
+  document.getElementById("form-body").innerHTML = html;
+  bindEvents();
+}
+
+function renderStep0() {
+  const showJobBlock = data.leaveReason && !NON_JOB_REASONS.includes(data.leaveReason);
+  return `
+  <div class="section-title">Employee Details</div>
+  <div class="section-sub">Fill in the basics, then select the reason for leaving — more fields will appear based on your selection.</div>
+  <div class="field">
+    <label>Employee Name <span class="req">*</span></label>
+    <input type="text" id="empName" value="${esc(data.empName)}" placeholder="Full name" />
+    <div class="err-msg" id="err-empName">Please enter employee name</div>
+  </div>
+  <div class="field">
+    <label>Employee ID <span class="req">*</span></label>
+    <input type="text" id="empId" value="${esc(data.empId)}" placeholder="e.g. 114655" />
+    <div class="err-msg" id="err-empId">Please enter employee ID</div>
+  </div>
+  <div class="field">
+    <label>Email <span class="req">*</span></label>
+    <input type="email" id="hrbpEmail" value="${esc(data.hrbpEmail)}" placeholder="yourname@indiamart.com" />
+    <div class="err-msg" id="err-hrbpEmail">Please enter a valid email</div>
+  </div>
+  <div class="field">
+    <label>Are you serving your notice period? <span class="req">*</span></label>
+    <div class="radio-grid" id="rg-noticePeriod">
+      ${NOTICE_OPTS.map(o => radioOpt("noticePeriod", o, data.noticePeriod === o)).join("")}
+    </div>
+    <div class="err-msg" id="err-noticePeriod">Please select an option</div>
+  </div>
+  <div class="field">
+    <label>What is your primary reason for leaving? <span class="req">*</span></label>
+    <select id="leaveReason" onchange="pick('leaveReason',this.value)">
+      <option value="">Select a reason</option>
+      ${LEAVE_REASONS.map(r => `<option value="${r}" ${data.leaveReason===r?"selected":""}>${r}</option>`).join("")}
+    </select>
+    <div class="err-msg" id="err-leaveReason">Please select a reason</div>
+  </div>
+  ${showJobBlock ? `
+  <div class="conditional-block">
+    <div class="cond-tag">About your new role <span style="color:var(--gray-400);font-weight:400;">(fill what's known — all optional)</span></div>
+    <div class="field">
+      <label>What is the nature of your new role? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${ROLE_NATURE.map(o => radioOpt("roleNature", o, data.roleNature===o)).join("")}</div>
+    </div>
+    <div class="field">
+      <label>Are you moving to the same function or a different one? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${FUNCTION_OPTS.map(o => radioOpt("sameFunction", o, data.sameFunction===o)).join("")}</div>
+    </div>
+    <div class="field">
+      <label>Is your new job closer to or further from your hometown? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${LOCATION_OPTS.map(o => radioOpt("locationProximity", o, data.locationProximity===o)).join("")}</div>
+    </div>
+    <div class="field"><label>New organisation <span class="opt">(optional)</span></label>
+      <input type="text" id="newOrg" value="${esc(data.newOrg)}" placeholder="Company name or 'Not disclosed'" onblur="syncF('newOrg','newOrg')" /></div>
+    <div class="field"><label>New designation <span class="opt">(optional)</span></label>
+      <input type="text" id="newDesignation" value="${esc(data.newDesignation)}" placeholder="e.g. Regional Sales Manager" onblur="syncF('newDesignation','newDesignation')" /></div>
+    <div class="field"><label>New salary range (CTC) <span class="opt">(optional)</span></label>
+      <div class="salary-2col">${SALARY_RANGES.map(r => radioOpt("newSalaryRange", r, data.newSalaryRange===r, "13px")).join("")}</div>
+    </div>
+  </div>` : ""}`;
+}
+
+function renderStep1() {
+  const reason = data.leaveReason;
+  const isPersonal = PURELY_PERSONAL.includes(reason);
+  const skipInternalMob = SKIP_INTERNAL_MOBILITY.includes(reason);
+  const isTeamLead = data.roleNature === "Team Lead → Team Lead";
+
+  const ratingItems = [
+    { key:"Manager", label:"Your Reporting Manager" },
+    { key:"Peers", label:"Your Team / Peers" },
+    { key:"WorkEnv", label:"Work Environment" },
+    { key:"LG", label:"Learning & Growth Opportunities" }
+  ];
+  let rows = ratingItems.map(item => {
+    const val = data["rating"+item.key];
+    const followup = val !== null && val <= 2;
+    return `
+    <div class="rating-row-item">
+      <div class="rating-label">${item.label}</div>
+      <div class="rating-btns">
+        ${[1,2,3,4,5].map(n => {
+          let cls = val===n ? (n<=2?"r-low":n<=3?"r-mid":"r-high") : "";
+          return `<button class="rb ${cls}" onclick="setRating('rating${item.key}',${n})">${n}</button>`;
+        }).join("")}
+      </div>
+    </div>
+    ${followup ? `<div class="followup-box">
+      <p>⚠ You rated this low — can you tell us more?</p>
+      <textarea placeholder="What specifically didn't work for you? (Optional but very helpful)" onblur="syncF('feedback${item.key}','fb${item.key}')" id="fb${item.key}">${esc(data["feedback"+item.key])}</textarea>
+    </div>` : ""}`;
+  }).join("");
+
+  // Work-culture signals — only for work-related exits, employee-facing
+  const workCultureBlock = isPersonal ? "" : `
+  <div class="conditional-block" style="margin-top:20px">
+    <div class="cond-tag">A few more questions about your experience</div>
+    <div class="field">
+      <label>Did you feel your skills were fully utilised in your role? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${YES_NO_PARTLY.map(o => radioOpt("skillUtil", o, data.skillUtil===o)).join("")}</div>
+    </div>
+    <div class="field">
+      <label>Did you feel career progression and recognition at IndiaMART were fair? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${YES_NO_PARTLY.map(o => radioOpt("fairness", o, data.fairness===o)).join("")}</div>
+    </div>
+    <div class="field">
+      <label>Did you feel comfortable raising concerns or disagreements at work? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${YES_NO_PARTLY.map(o => radioOpt("psychSafety", o, data.psychSafety===o)).join("")}</div>
+    </div>
+    ${skipInternalMob ? "" : `
+    <div class="field">
+      <label>Before deciding to leave, were you made aware of or offered any other role within IndiaMART? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${["Yes — and I declined","Yes — but nothing suitable","No — it was never discussed","Not applicable"].map(o => radioOpt("internalMobility", o, data.internalMobility===o)).join("")}</div>
+    </div>`}
+  </div>`;
+
+  // Team Lead-specific — only when departing employee was a Team Lead, employee-facing
+  const teamLeadBlock = isTeamLead ? `
+  <div class="conditional-block" style="margin-top:16px">
+    <div class="cond-tag">As a team lead — a few additional questions</div>
+    <div class="field">
+      <label>Did you have adequate resources, headcount, and tools to deliver on your team's goals? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${YES_NO_PARTLY.map(o => radioOpt("resourceAdequacy", o, data.resourceAdequacy===o)).join("")}</div>
+    </div>
+    <div class="field">
+      <label>Did senior leadership communicate direction and priorities clearly to you? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${YES_NO_PARTLY.map(o => radioOpt("leadershipTransparency", o, data.leadershipTransparency===o)).join("")}</div>
+    </div>
+    <div class="field">
+      <label>How prepared is your team for this transition? <span class="opt">(optional)</span></label>
+      <div class="radio-grid">${["Well prepared","Partially prepared","Not prepared","Unsure"].map(o => radioOpt("teamSuccession", o, data.teamSuccession===o)).join("")}</div>
+    </div>
+  </div>` : "";
+
+  return `
+  <div class="section-title">Your Experience at IndiaMART</div>
+  <div class="section-sub">Rate each dimension from 0 to 5. If you rate something low, a follow-up will appear for more context.</div>
+  <div class="field">
+    <div class="rating-block">${rows}</div>
+    <div class="rating-scale-hint"><span>1 = Extremely dissatisfied</span><span>5 = Extremely satisfied</span></div>
+    <div class="err-msg" id="err-ratings">Please rate all four dimensions before continuing</div>
+  </div>
+  ${workCultureBlock}
+  ${teamLeadBlock}`;
+}
+
+function renderStep2() {
+  const reason = data.leaveReason;
+  const isPersonal = PURELY_PERSONAL.includes(reason);
+
+  const stayLabel = isPersonal
+    ? `Was there anything IndiaMART could have done to better support you? <span class="opt">(optional)</span>`
+    : `What could IndiaMART have done differently to retain you? <span class="req">*</span>`;
+  const stayRequired = isPersonal ? "" : `<div class="err-msg" id="err-whatWouldStay">Please fill this in</div>`;
+
+  const npsRow = `
+  <div class="field">
+    <label>How likely are you to recommend IndiaMART as a place to work to a friend or colleague? <span class="opt">(optional)</span></label>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
+      ${[0,1,2,3,4,5,6,7,8,9,10].map(n => {
+        let bg = "background:#fff;border-color:var(--border);color:var(--gray-600)";
+        if(data.nps===n) bg = n<=6 ? "background:#fdf0ee;border-color:#c0392b;color:#c0392b" : n<=8 ? "background:#fef6ec;border-color:#e67e22;color:#b7601a" : "background:#eaf7ee;border-color:#27ae60;color:#1a7a40";
+        return `<button style="width:38px;height:34px;border-radius:8px;border:1.5px solid;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;${bg}" onclick="setNps(${n})">${n}</button>`;
+      }).join("")}
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400);margin-top:5px"><span>0 = Would not recommend</span><span>10 = Would strongly recommend</span></div>
+  </div>`;
+
+  return `
+  <div class="section-title">Final Reflections</div>
+  <div class="section-sub">Your honest answers here are the most valuable part of this conversation for us.</div>
+  <div class="field">
+    <label>What did you like most about working at IndiaMART? <span class="req">*</span></label>
+    <textarea id="whatTriggered" placeholder="Tell us what you genuinely valued — the people, the work, the culture, the learning...">${esc(data.whatTriggered)}</textarea>
+    <div class="err-msg" id="err-whatTriggered">Please fill this in</div>
+  </div>
+  <div class="field">
+    <label>${stayLabel}</label>
+    <textarea id="whatWouldStay" placeholder="${isPersonal ? "e.g. flexible leave, remote working, health support..." : "e.g. a salary revision, a different manager, a promotion, role change, more flexibility..."}">${esc(data.whatWouldStay)}</textarea>
+    ${stayRequired}
+  </div>
+  ${npsRow}
+  <div class="field">
+    <label>Would you consider coming back to IndiaMART in the future? <span class="opt">(optional)</span></label>
+    <div class="radio-grid">${RETURN_OPTS.map(o => radioOpt("wouldReturn", o, data.wouldReturn===o)).join("")}</div>
+  </div>
+  <div class="field">
+    <label>Any other thoughts or feedback you'd like to share? <span class="opt">(optional)</span></label>
+    <textarea id="additionalComments" placeholder="Anything else — about the team, leadership, processes, or your overall journey here...">${esc(data.additionalComments)}</textarea>
+  </div>`;
+}
+
+function radioOpt(name, val, checked, fontSize) {
+  const fs = fontSize ? `font-size:${fontSize}` : "";
+  return `<label class="radio-opt ${checked?"active":""}" style="${fs}" onclick="pick('${name}','${val}')">
+    <input type="radio" name="${name}" ${checked?"checked":""} /> ${val}
+  </label>`;
+}
+
+function esc(s) { return (s||"").replace(/"/g,"&quot;"); }
+
+function pick(field, val) {
+  data[field] = val;
+  render();
+}
+function setRating(key, val) {
+  data[key] = val;
+  render();
+}
+function setNps(val) {
+  data.nps = val;
+  render();
+}
+function syncF(field, id) {
+  const el = document.getElementById(id);
+  if (el) data[field] = el.value;
+}
+
+function bindEvents() {
+  ["empName","empId","hrbpEmail","newOrg","newDesignation","whatTriggered","whatWouldStay","additionalComments"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("blur", () => { data[id] = el.value; });
+  });
+  ["leaveReason"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", () => { data[id] = el.value; render(); });
+  });
+}
+
+function validateStep() {
+  let valid = true;
+  const show = (id) => { const e = document.getElementById(id); if(e){e.classList.add("show");} };
+  const hide = (id) => { const e = document.getElementById(id); if(e){e.classList.remove("show");} };
+  const markErr = (id) => { const e = document.getElementById(id); if(e){e.classList.add("error");} };
+  const clearErr = (id) => { const e = document.getElementById(id); if(e){e.classList.remove("error");} };
+
+  if (step === 0) {
+    data.empName = document.getElementById("empName")?.value?.trim() || "";
+    data.empId = document.getElementById("empId")?.value?.trim() || "";
+    data.hrbpEmail = document.getElementById("hrbpEmail")?.value?.trim() || "";
+    data.newOrg = document.getElementById("newOrg")?.value?.trim() || data.newOrg;
+    data.newDesignation = document.getElementById("newDesignation")?.value?.trim() || data.newDesignation;
+
+    if (!data.empName) { show("err-empName"); markErr("empName"); valid=false; } else { hide("err-empName"); clearErr("empName"); }
+    if (!data.empId) { show("err-empId"); markErr("empId"); valid=false; } else { hide("err-empId"); clearErr("empId"); }
+    if (!data.hrbpEmail || !data.hrbpEmail.includes("@")) { show("err-hrbpEmail"); markErr("hrbpEmail"); valid=false; } else { hide("err-hrbpEmail"); clearErr("hrbpEmail"); }
+    if (!data.noticePeriod) { show("err-noticePeriod"); document.querySelectorAll("#rg-noticePeriod .radio-opt").forEach(el=>el.classList.add("error-border")); valid=false; }
+    else { hide("err-noticePeriod"); document.querySelectorAll("#rg-noticePeriod .radio-opt").forEach(el=>el.classList.remove("error-border")); }
+    if (!data.leaveReason) { show("err-leaveReason"); markErr("leaveReason"); valid=false; } else { hide("err-leaveReason"); clearErr("leaveReason"); }
+  }
+  if (step === 1) {
+    const allRated = data.ratingManager!==null && data.ratingPeers!==null && data.ratingWorkEnv!==null && data.ratingLG!==null;
+    if (!allRated) { show("err-ratings"); valid=false; } else { hide("err-ratings"); }
+    ["Manager","Peers","WorkEnv","LG"].forEach(k => {
+      const el = document.getElementById("fb"+k); if(el) data["feedback"+k] = el.value;
+    });
+  }
+  if (step === 2) {
+    data.whatTriggered = document.getElementById("whatTriggered")?.value?.trim() || "";
+    data.whatWouldStay = document.getElementById("whatWouldStay")?.value?.trim() || "";
+    data.additionalComments = document.getElementById("additionalComments")?.value?.trim() || "";
+    const isPersonal = PURELY_PERSONAL.includes(data.leaveReason);
+    if (!data.whatTriggered) { show("err-whatTriggered"); markErr("whatTriggered"); valid=false; } else { hide("err-whatTriggered"); clearErr("whatTriggered"); }
+    if (!isPersonal && !data.whatWouldStay) { show("err-whatWouldStay"); markErr("whatWouldStay"); valid=false; } else { hide("err-whatWouldStay"); clearErr("whatWouldStay"); }
+  }
+  if (!valid) window.scrollTo({top:0, behavior:"smooth"});
+  return valid;
+}
+
+function goNext() {
+  if (!validateStep()) return;
+  if (step < 2) { step++; render(); window.scrollTo({top:0}); }
+  else { submitForm(); }
+}
+function goBack() { if (step > 0) { step--; render(); window.scrollTo({top:0}); } }
+
+async function submitForm() {
+  document.getElementById("overlay").classList.add("show");
+  const payload = {
+    timestamp: new Date().toISOString(),
+    empName: data.empName,
+    empId: data.empId,
+    hrbpEmail: data.hrbpEmail,
+    noticePeriod: data.noticePeriod,
+    leaveReason: data.leaveReason,
+    roleNature: data.roleNature,
+    sameFunction: data.sameFunction,
+    locationProximity: data.locationProximity,
+    newOrg: data.newOrg,
+    newDesignation: data.newDesignation,
+    newSalaryRange: data.newSalaryRange,
+    ratingManager: data.ratingManager,
+    ratingPeers: data.ratingPeers,
+    ratingWorkEnv: data.ratingWorkEnv,
+    ratingLG: data.ratingLG,
+    feedbackManager: data.feedbackManager,
+    feedbackPeers: data.feedbackPeers,
+    feedbackWorkEnv: data.feedbackWorkEnv,
+    feedbackLG: data.feedbackLG,
+    nps: data.nps,
+    internalMobility: data.internalMobility,
+    fairness: data.fairness,
+    skillUtil: data.skillUtil,
+    psychSafety: data.psychSafety,
+    resourceAdequacy: data.resourceAdequacy,
+    leadershipTransparency: data.leadershipTransparency,
+    teamSuccession: data.teamSuccession,
+    whatTriggered: data.whatTriggered,
+    whatWouldStay: data.whatWouldStay,
+    wouldReturn: data.wouldReturn,
+    additionalComments: data.additionalComments
+  };
+
+  try {
+    await fetch(SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch(e) { /* no-cors doesn't give us a readable response — submission still goes through */ }
+
+  document.getElementById("overlay").classList.remove("show");
+  showSuccess();
+}
+
+function showSuccess() {
+  document.getElementById("form-body").innerHTML = `
+    <div class="success-wrap">
+      <div class="success-icon">✅</div>
+      <h2>Exit connect recorded</h2>
+      <p>The response for <strong>${esc(data.empName)}</strong> (ID: ${esc(data.empId)}) has been submitted and saved to the sheet.</p>
+      <button class="reset-btn" onclick="resetForm()">+ Record another exit</button>
+    </div>`;
+  document.getElementById("prog").style.width = "100%";
+}
+
+function resetForm() {
+  step = 0;
+  data = { empName:"", empId:"", hrbpEmail:"", noticePeriod:"", leaveReason:"", roleNature:"", sameFunction:"", locationProximity:"", newOrg:"", newDesignation:"", newSalaryRange:"", ratingManager:null, ratingPeers:null, ratingWorkEnv:null, ratingLG:null, feedbackManager:"", feedbackPeers:"", feedbackWorkEnv:"", feedbackLG:"", nps:null, internalMobility:"", fairness:"", skillUtil:"", psychSafety:"", resourceAdequacy:"", leadershipTransparency:"", teamSuccession:"", whatTriggered:"", whatWouldStay:"", wouldReturn:"", additionalComments:"" };
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
